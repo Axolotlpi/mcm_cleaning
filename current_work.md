@@ -12,7 +12,7 @@ don't delete finished items, just check them so there's a record.
 - [x] Fixed scroll-margin on required fields so native validation scroll
       doesn't leave inputs hidden under the fixed TopNav.
 - [x] Kept the `/structure` Site CMS footer link (Caleb: it's auth-gated and
-      discreet, leave it).
+      discreet, leave it). `de7fe4b` had removed it; restored afterwards.
 - [x] Build + tests pass (`npm run build`, `npm test` 9/9).
 - [x] Pushed to `origin/hermes/contact-debug` (commit `de7fe4b`).
 - [ ] Merge `hermes/contact-debug` into `main` (waiting on Caleb's review).
@@ -35,19 +35,21 @@ Netlify env vars (client-controlled) and the client's calendar.
       `https://calendar.google.com/calendar/ical/dfa9beaa1f82bb9628316766ddb3f0bd38b69419c027c98142c7f7b5b7c3adcb%40group.calendar.google.com/public/basic.ics`
 - [ ] Caleb adds `BLOCKED_DATES_ICS_URL` to Netlify env (Functions/Runtime
       scope) with the URL above.
-- [ ] Add `source` (`"manual"` / `"google"`) and `googleEventId` fields to the
-      `blockedDates` array in `src/schemas/contactPage.js`.
-- [ ] Write `netlify/functions/sync-blocked-dates.mjs`:
-      - fetch `BLOCKED_DATES_ICS_URL`, parse all-day events
-      - map to `{startDate, endDate, reason: summary, source: "google", googleEventId: uid}`
-      - diff against current Sanity `blockedDates`: upsert google-sourced
-        entries, delete ones whose `googleEventId` is gone, never touch
-        `source: "manual"` entries
-      - patch the `contactPage` singleton via Sanity client using
-        `SANITY_AUTH_TOKEN` (already in Netlify env)
-      - schedule `@daily` via `netlify.toml`
-- [ ] Test run against the test calendar, confirm blocked dates show up on
-      `/contact`.
+- [x] Added read-only `source` and `googleEventId` fields to `blockedDates` in
+      `src/schemas/contactPage.js`.
+- [x] Wrote `netlify/functions/sync-blocked-dates.mjs` (parsing in
+      `netlify/lib/blockedDates.mjs`), scheduled `@daily` (midnight UTC) in
+      `netlify.toml`. All-day events only; recurring events expand one year
+      ahead; feed errors never change existing dates. Event titles are public
+      on the site as the hover reason.
+- [x] Fixed the calendar showing blocked dates one day early in US time zones.
+- [x] Dry run: live test feed + live Sanity read, write captured in memory.
+      Dec 25 rendered on Dec 25 in America/Chicago. No CMS write was made.
+- [ ] Confirm `SANITY_AUTH_TOKEN` in Netlify has write access and is available
+      to Functions (not verified).
+- [ ] Live test run after merge (Netlify > Functions > sync-blocked-dates > Run
+      now), confirm on `/contact`. The test calendar's sample dates will be
+      publicly visible until swapped or removed.
 - [ ] Caleb decides: swap in the client's real calendar (public-unlisted vs.
       private secret-ICS link) when ready to go live.
 - [ ] Tear down the disposable test calendar once swapped.

@@ -9,6 +9,7 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import { useNavigate } from 'react-router-dom';
+import { findBlockedRange, toDateString } from '../lib/dates';
 
 export default function BlockedDatesCalendar({ blockedDates = [], link = null, clickable = true }) {
   const navigate = useNavigate();
@@ -24,40 +25,8 @@ export default function BlockedDatesCalendar({ blockedDates = [], link = null, c
   const daysInMonth = new Date(displayDate.getFullYear(), displayDate.getMonth() + 1, 0).getDate();
   const firstDayOfMonth = new Date(displayDate.getFullYear(), displayDate.getMonth(), 1).getDay();
 
-  // Check if a date is blocked
-  const isDateBlocked = (day) => {
-    const dateToCheck = new Date(displayDate.getFullYear(), displayDate.getMonth(), day);
-
-    return blockedDates.some((range) => {
-      const startDate = new Date(range.startDate);
-      const endDate = new Date(range.endDate);
-
-      // Set times to midnight for accurate comparison
-      dateToCheck.setHours(0, 0, 0, 0);
-      startDate.setHours(0, 0, 0, 0);
-      endDate.setHours(0, 0, 0, 0);
-
-      return dateToCheck >= startDate && dateToCheck <= endDate;
-    });
-  };
-
-  // Get reason for blocked date (if any)
-  const getBlockedReason = (day) => {
-    const dateToCheck = new Date(displayDate.getFullYear(), displayDate.getMonth(), day);
-
-    const blockedRange = blockedDates.find((range) => {
-      const startDate = new Date(range.startDate);
-      const endDate = new Date(range.endDate);
-
-      dateToCheck.setHours(0, 0, 0, 0);
-      startDate.setHours(0, 0, 0, 0);
-      endDate.setHours(0, 0, 0, 0);
-
-      return dateToCheck >= startDate && dateToCheck <= endDate;
-    });
-
-    return blockedRange?.reason || 'Unavailable';
-  };
+  const getBlockedRange = (day) =>
+    findBlockedRange(blockedDates, toDateString(displayDate.getFullYear(), displayDate.getMonth(), day));
 
   // Check if a date is today
   const isToday = (day) => {
@@ -82,10 +51,11 @@ export default function BlockedDatesCalendar({ blockedDates = [], link = null, c
 
   // Add cells for each day of the month
   for (let day = 1; day <= daysInMonth; day++) {
-    const blocked = isDateBlocked(day);
+    const blockedRange = getBlockedRange(day);
+    const blocked = Boolean(blockedRange);
     const today = isToday(day);
     const past = isPast(day);
-    const reason = blocked ? getBlockedReason(day) : null;
+    const reason = blocked ? blockedRange.reason || 'Unavailable' : null;
 
     calendarDays.push(
       <div

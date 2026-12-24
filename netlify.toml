@@ -8,6 +8,10 @@
   # Netlify Functions directory
   functions = "netlify/functions"
 
+# Copies all-day Google Calendar events into Sanity's blocked dates (midnight UTC)
+[functions."sync-blocked-dates"]
+  schedule = "@daily"
+
 # Netlify Forms
 # Forms are automatically detected via data-netlify="true" attribute
 # Contact form submissions will be available in Netlify dashboard
