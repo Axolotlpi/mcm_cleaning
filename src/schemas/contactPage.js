@@ -78,15 +78,15 @@ export default {
               name: 'source',
               type: 'string',
               title: 'Source',
-              description: 'Google Calendar entries are replaced on every sync. Edit those in Google Calendar, not here.',
-              options: { list: [{ title: 'Manual', value: 'manual' }, { title: 'Google Calendar', value: 'google' }] },
+              description: 'Calendar sync entries are replaced on every sync. Edit those in the connected calendar, not here.',
+              options: { list: [{ title: 'Manual', value: 'manual' }, { title: 'Calendar sync', value: 'google' }] },
               initialValue: 'manual',
               readOnly: true,
             },
             {
               name: 'googleEventId',
               type: 'string',
-              title: 'Google Event ID',
+              title: 'Calendar Event ID',
               readOnly: true,
               hidden: ({ parent }) => parent?.source !== 'google',
             },
@@ -103,7 +103,7 @@ export default {
               const dates = start === end
                 ? start
                 : `${start} to ${end}`;
-              const subtitle = source === 'google' ? `${dates} (Google Calendar)` : dates;
+              const subtitle = source === 'google' ? `${dates} (Calendar sync)` : dates;
               return {
                 title,
                 subtitle,
