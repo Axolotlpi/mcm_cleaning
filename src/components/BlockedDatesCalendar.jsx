@@ -9,7 +9,7 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import { useNavigate } from 'react-router-dom';
-import { findBlockedRange, toDateString } from '../lib/dates';
+import { isBlocked, toDateString } from '../lib/dates';
 
 export default function BlockedDatesCalendar({ blockedDates = [], link = null, clickable = true }) {
   const navigate = useNavigate();
@@ -25,8 +25,8 @@ export default function BlockedDatesCalendar({ blockedDates = [], link = null, c
   const daysInMonth = new Date(displayDate.getFullYear(), displayDate.getMonth() + 1, 0).getDate();
   const firstDayOfMonth = new Date(displayDate.getFullYear(), displayDate.getMonth(), 1).getDay();
 
-  const getBlockedRange = (day) =>
-    findBlockedRange(blockedDates, toDateString(displayDate.getFullYear(), displayDate.getMonth(), day));
+  const isDateBlocked = (day) =>
+    isBlocked(blockedDates, toDateString(displayDate.getFullYear(), displayDate.getMonth(), day));
 
   // Check if a date is today
   const isToday = (day) => {
@@ -51,18 +51,16 @@ export default function BlockedDatesCalendar({ blockedDates = [], link = null, c
 
   // Add cells for each day of the month
   for (let day = 1; day <= daysInMonth; day++) {
-    const blockedRange = getBlockedRange(day);
-    const blocked = Boolean(blockedRange);
+    const blocked = isDateBlocked(day);
     const today = isToday(day);
     const past = isPast(day);
-    const reason = blocked ? blockedRange.reason || 'Unavailable' : null;
 
     calendarDays.push(
       <div
         key={day}
         className={`
           aspect-square flex items-center justify-center rounded-lg text-sm font-medium
-          transition-colors relative group
+          transition-colors relative
           ${blocked
             ? `bg-red-100 text-red-700 border-2 border-red-300 hover:bg-red-200 ${clickable ? 'active:bg-red-300' : ''}`
             : past
@@ -72,14 +70,9 @@ export default function BlockedDatesCalendar({ blockedDates = [], link = null, c
           ${today && !blocked ? 'ring-2 ring-[#17616E]' : ''}
           ${link ? 'cursor-pointer' : 'cursor-default'}
         `}
-        title={blocked ? reason : ''}
       >
         {day}
-        {blocked && reason && (
-          <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-10">
-            {reason}
-          </div>
-        )}
+        {blocked && <span className="sr-only"> unavailable</span>}
       </div>
     );
   }
@@ -157,7 +150,6 @@ BlockedDatesCalendar.propTypes = {
     PropTypes.shape({
       startDate: PropTypes.string.isRequired,
       endDate: PropTypes.string.isRequired,
-      reason: PropTypes.string,
     })
   ),
   link: PropTypes.string,

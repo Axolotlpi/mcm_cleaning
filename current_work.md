@@ -40,8 +40,8 @@ Netlify env vars (client-controlled) and the client's calendar.
 - [x] Wrote `netlify/functions/sync-blocked-dates.mjs` (parsing in
       `netlify/lib/blockedDates.mjs`), scheduled `@daily` (midnight UTC) in
       `netlify.toml`. All-day events only; recurring events expand one year
-      ahead; feed errors never change existing dates. Event titles are public
-      on the site as the hover reason.
+      ahead; feed errors never change existing dates. Event titles are never
+      copied to Sanity, and the site shows only blocked / not blocked.
 - [x] Fixed the calendar showing blocked dates one day early in US time zones.
 - [x] Dry run: live test feed + live Sanity read, write captured in memory.
       Dec 25 rendered on Dec 25 in America/Chicago. No CMS write was made.

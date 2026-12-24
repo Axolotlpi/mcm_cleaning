@@ -6,6 +6,6 @@ export function toDateString(year, monthIndex, day) {
   return [year, String(monthIndex + 1).padStart(2, '0'), String(day).padStart(2, '0')].join('-');
 }
 
-export function findBlockedRange(blockedDates, dateString) {
-  return blockedDates.find((range) => dateString >= range.startDate && dateString <= range.endDate);
+export function isBlocked(blockedDates, dateString) {
+  return blockedDates.some((range) => dateString >= range.startDate && dateString <= range.endDate);
 }

@@ -72,7 +72,7 @@ export default {
               name: 'reason',
               type: 'string',
               title: 'Reason (Optional)',
-              description: 'Optional label (e.g., "Holiday", "Vacation")',
+              description: 'Label for your own reference (e.g., "Holiday"). Not shown on the website.',
             },
             {
               name: 'source',

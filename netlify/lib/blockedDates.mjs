@@ -20,16 +20,14 @@ function toEntry(event, start, end, occurrenceId) {
   const startDate = toIsoDate(start);
   // iCalendar all-day DTEND is exclusive; Sanity's endDate is the last blocked day.
   const lastDay = addDays(toIsoDate(end), -1);
-  const entry = {
+  // The event title is left out on purpose: the Sanity dataset is publicly readable.
+  return {
     _key: createHash('sha256').update(`${event.uid}|${occurrenceId}`).digest('hex').slice(0, 16),
     startDate,
     endDate: lastDay < startDate ? startDate : lastDay,
     source: 'google',
     googleEventId: event.uid,
   };
-  const reason = event.summary?.trim();
-  if (reason) entry.reason = reason;
-  return entry;
 }
 
 /**

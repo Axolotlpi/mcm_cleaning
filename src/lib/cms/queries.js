@@ -638,8 +638,7 @@ export const contactPageQuery = {
     availabilityNotice,
     blockedDates[] {
       startDate,
-      endDate,
-      reason
+      endDate
     },
     seo {
       metaTitle,
@@ -673,7 +672,6 @@ export const contactPageQuery = {
       blockedDates: (data.blockedDates || []).map((dateRange) => ({
         startDate: dateRange.startDate,
         endDate: dateRange.endDate,
-        reason: dateRange.reason || null,
       })),
       seo: {
         metaTitle: data.seo?.metaTitle || null,
@@ -695,8 +693,7 @@ export const availabilityCalendarQuery = {
     availabilityNotice,
     blockedDates[] {
       startDate,
-      endDate,
-      reason
+      endDate
     }
   }`,
   reformat: (data) => {
@@ -707,7 +704,6 @@ export const availabilityCalendarQuery = {
       blockedDates: (data.blockedDates || []).map((dateRange) => ({
         startDate: dateRange.startDate,
         endDate: dateRange.endDate,
-        reason: dateRange.reason || null,
       })),
     };
   },

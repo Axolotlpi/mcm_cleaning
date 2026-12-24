@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { inspect } from 'node:util';
 import { mergeBlockedDates, parseBlockedDates } from '../netlify/lib/blockedDates.mjs';
 import handler, { syncBlockedDates } from '../netlify/functions/sync-blocked-dates.mjs';
-import { findBlockedRange, toDateString } from '../src/lib/dates.js';
+import { isBlocked, toDateString } from '../src/lib/dates.js';
 
 const TODAY = '2026-12-23';
 const NOW = new Date('2026-12-23T18:00:00Z');
@@ -40,7 +40,7 @@ test('converts exclusive all-day end dates to the last blocked day', () => {
   const vacation = event('UID:v', 'DTSTART;VALUE=DATE:20270102', 'DTEND;VALUE=DATE:20270106', 'SUMMARY:Vacation');
   const entries = parseBlockedDates(feed(vacation, holiday), TODAY);
   assert.deepEqual(ranges(entries), [['2026-12-25', '2026-12-25'], ['2027-01-02', '2027-01-05']]);
-  assert.equal(entries[0].reason, 'Holiday');
+  assert.equal(JSON.stringify(entries).includes('Holiday'), false, 'event titles must not be stored');
   assert.equal(entries[0].source, 'google');
   assert.equal(entries[0].googleEventId, 'holiday');
 });
@@ -64,7 +64,6 @@ test('expands recurring events with exclusions and moved occurrences', () => {
   assert.deepEqual(ranges(entries), [
     ['2026-12-27', '2026-12-27'], ['2027-01-11', '2027-01-11'], ['2027-01-17', '2027-01-17'],
   ]);
-  assert.equal(entries[1].reason, 'Closed Monday');
   assert.equal(new Set(entries.map((e) => e._key)).size, 3);
 });
 
@@ -130,6 +129,6 @@ test('handler fails without configuration and never logs secrets', async () => {
 
 test('calendar matches CMS dates on the exact day', () => {
   const range = { startDate: '2026-12-25', endDate: '2026-12-26' };
-  const blocked = [24, 25, 26, 27].filter((d) => findBlockedRange([range], toDateString(2026, 11, d)));
+  const blocked = [24, 25, 26, 27].filter((d) => isBlocked([range], toDateString(2026, 11, d)));
   assert.deepEqual(blocked, [25, 26]);
 });
