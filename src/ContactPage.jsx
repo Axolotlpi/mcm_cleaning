@@ -8,7 +8,7 @@
  * - Contact information display
  */
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import SEO from './components/SEO';
 import BlockedDatesCalendar from './components/BlockedDatesCalendar';
 import { useContactPage, useSiteSettings } from './lib/cms/helpers';
@@ -40,12 +40,23 @@ export default function ContactPage() {
   // Submitting state
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Show notification for 5 seconds
+  // Ref so we can scroll a success message into view.
+  const notificationRef = useRef(null);
+
+  // Show notification; errors auto-dismiss after 5s, success stays until
+  // the user edits the form again or submits another time.
   const notify = (message, type = 'success') => {
     setNotification({ show: true, message, type });
-    setTimeout(() => {
-      setNotification({ show: false, message: '', type: 'success' });
-    }, 5000);
+    if (type !== 'success') {
+      setTimeout(() => {
+        setNotification(current => (current.message === message ? { show: false, message: '', type: 'success' } : current));
+      }, 5000);
+    } else {
+      // Scroll the message into view so it isn't missed above the fold.
+      requestAnimationFrame(() => {
+        notificationRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
   };
 
   // Clear form
@@ -63,6 +74,10 @@ export default function ContactPage() {
   // Handle input changes
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
+    // Clear a lingering success message once the user starts a new entry.
+    if (notification.show && notification.type === 'success') {
+      setNotification({ show: false, message: '', type: 'success' });
+    }
   };
 
   // Validate phone number
@@ -157,7 +172,8 @@ export default function ContactPage() {
             {/* Notification */}
             {notification.show && (
               <div
-                className={`mb-6 p-4 rounded-lg border-l-4 ${
+                ref={notificationRef}
+                className={`mb-6 p-4 rounded-lg border-l-4 scroll-mt-28 md:scroll-mt-32 ${
                   notification.type === 'success'
                     ? 'bg-green-50 border-green-500 text-green-800'
                     : 'bg-red-50 border-red-500 text-red-800'
@@ -171,7 +187,7 @@ export default function ContactPage() {
             <form onSubmit={handleSubmit} className="space-y-4">
 
               {/* Name */}
-              <div>
+              <div className="scroll-mt-28 md:scroll-mt-32">
                 <label htmlFor="name" className="block text-sm font-semibold text-gray-700 mb-2">
                   Name <span className="text-red-500">*</span>
                 </label>
@@ -189,7 +205,7 @@ export default function ContactPage() {
               </div>
 
               {/* Email */}
-              <div>
+              <div className="scroll-mt-28 md:scroll-mt-32">
                 <label htmlFor="email" className="block text-sm font-semibold text-gray-700 mb-2">
                   Email <span className="text-red-500">*</span>
                 </label>
@@ -207,7 +223,7 @@ export default function ContactPage() {
               </div>
 
               {/* Phone */}
-              <div>
+              <div className="scroll-mt-28 md:scroll-mt-32">
                 <label htmlFor="phone" className="block text-sm font-semibold text-gray-700 mb-2">
                   Phone <span className="text-red-500">*</span>
                 </label>
@@ -225,7 +241,7 @@ export default function ContactPage() {
               </div>
 
               {/* Service Request */}
-              <div>
+              <div className="scroll-mt-28 md:scroll-mt-32">
                 <label htmlFor="service" className="block text-sm font-semibold text-gray-700 mb-2">
                   Service Request <span className="text-red-500">*</span>
                 </label>

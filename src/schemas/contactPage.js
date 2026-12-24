@@ -72,7 +72,23 @@ export default {
               name: 'reason',
               type: 'string',
               title: 'Reason (Optional)',
-              description: 'Optional label (e.g., "Holiday", "Vacation")',
+              description: 'Label for your own reference (e.g., "Holiday"). Not shown on the website.',
+            },
+            {
+              name: 'source',
+              type: 'string',
+              title: 'Source',
+              description: 'Google Calendar entries are replaced on every sync. Edit those in Google Calendar, not here.',
+              options: { list: [{ title: 'Manual', value: 'manual' }, { title: 'Google Calendar', value: 'google' }] },
+              initialValue: 'manual',
+              readOnly: true,
+            },
+            {
+              name: 'googleEventId',
+              type: 'string',
+              title: 'Google Event ID',
+              readOnly: true,
+              hidden: ({ parent }) => parent?.source !== 'google',
             },
           ],
           preview: {
@@ -80,12 +96,14 @@ export default {
               start: 'startDate',
               end: 'endDate',
               reason: 'reason',
+              source: 'source',
             },
-            prepare({ start, end, reason }) {
+            prepare({ start, end, reason, source }) {
               const title = reason || 'Blocked Dates';
-              const subtitle = start === end
+              const dates = start === end
                 ? start
                 : `${start} to ${end}`;
+              const subtitle = source === 'google' ? `${dates} (Google Calendar)` : dates;
               return {
                 title,
                 subtitle,
